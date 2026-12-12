@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Susun Kata</title>
+<meta name="claude:search" content="Permainan susun kata Bahasa Indonesia untuk kelas: murid membentuk kata sebanyak-banyaknya dari huruf-huruf satu kata awal, misalnya LITERASI, sebelum waktu habis. Guru mengatur kata awal, batas waktu dan jumlah pemain (1, 2 atau 4), lalu setiap kata dicek ke kamus KBBI. Tampilannya berupa ubin huruf kayu di atas latar merah, mirip permainan anagram atau word building.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%224%22 y=%224%22 width=%2256%22 height=%2256%22 rx=%2212%22 fill=%22%23f4c869%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%233a2306%22%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ LAYAR PENGATURAN ============ -->
+<section id="layar-atur" class="layar aktif" aria-labelledby="judul">
+  <header class="pita">
+    <div class="pita-isi">
+      <h1 id="judul">Susun Kata</h1>
+      <p class="sub">Bentuk kata Bahasa Indonesia sebanyak-banyaknya dari huruf-huruf satu kata awal.</p>
+      <div id="pratinjau-ubin" class="pratinjau" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <form id="form-atur" class="kartu-atur" novalidate>
+    <h2>Pengaturan guru</h2>
+
+    <div class="baris">
+      <label for="in-kata" class="lbl">Kata awal</label>
+      <div class="kata-awal">
+        <input id="in-kata" name="kata" type="text" autocomplete="off" spellcheck="false" maxlength="16" value="LITERASI" aria-describedby="info-kata">
+        <button type="button" id="btn-acak-kata" class="btn sekunder">Kata acak</button>
+      </div>
+      <div id="saran-kata" class="chips" aria-label="Saran kata awal"></div>
+      <p id="info-kata" class="info" aria-live="polite"></p>
+    </div>
+
+    <div class="baris">
+      <span class="lbl" id="lbl-pemain">Jumlah pemain</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbl-pemain" id="seg-pemain">
+        <label><input type="radio" name="pemain" value="1" checked><span>1 orang</span></label>
+        <label><input type="radio" name="pemain" value="2"><span>2 orang</span></label>
+        <label><input type="radio" name="pemain" value="4"><span>4 orang</span></label>
+      </div>
+      <div id="nama-pemain" class="nama-grid"></div>
+    </div>
+
+    <div class="baris" id="baris-mode" hidden>
+      <span class="lbl" id="lbl-mode">Cara bermain</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbl-mode">
+        <label><input type="radio" name="mode" value="gilir" checked><span>Bergiliran</span></label>
+        <label><input type="radio" name="mode" value="bareng"><span>Bersamaan</span></label>
+      </div>
+      <p class="info" id="info-mode"></p>
+    </div>
+
+    <div class="baris">
+      <span class="lbl" id="lbl-waktu">Batas waktu</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbl-waktu" id="seg-waktu">
+        <label><input type="radio" name="waktu" value="60"><span>1 menit</span></label>
+        <label><input type="radio" name="waktu" value="120"><span>2 menit</span></label>
+        <label><input type="radio" name="waktu" value="180" checked><span>3 menit</span></label>
+        <label><input type="radio" name="waktu" value="300"><span>5 menit</span></label>
+        <label><input type="radio" name="waktu" value="lain"><span>Atur sendiri</span></label>
+      </div>
+      <div id="waktu-lain" class="waktu-lain" hidden>
+        <label>Menit <input id="in-menit" type="number" min="0" max="30" value="4" inputmode="numeric"></label>
+        <label>Detik <input id="in-detik" type="number" min="0" max="59" step="5" value="0" inputmode="numeric"></label>
+      </div>
+    </div>
+
+    <details class="lanjutan">
+      <summary>Aturan tambahan</summary>
+      <div class="baris">
+        <label for="in-min" class="lbl">Panjang kata minimal</label>
+        <select id="in-min">
+          <option value="2" selected>2 huruf</option>
+          <option value="3">3 huruf</option>
+          <option value="4">4 huruf</option>
+        </select>
+      </div>
+      <label class="cek"><input type="checkbox" id="in-ulang"> Huruf boleh dipakai berulang kali dalam satu kata</label>
+      <label class="cek"><input type="checkbox" id="in-suara" checked> Bunyi efek</label>
+    </details>
+
+    <button type="submit" class="btn utama besar" id="btn-mulai">Mulai permainan</button>
+  </form>
+
+  <footer class="kaki">
+    Setiap kata yang diterima bernilai poin sebanyak jumlah hurufnya. Kata diperiksa dengan daftar lema KBBI. Kata yang tidak ada di daftar dapat disetujui guru di akhir permainan.
+  </footer>
+</section>
+
+<!-- ============ LAYAR PERMAINAN ============ -->
+<section id="layar-main" class="layar" aria-label="Permainan">
+  <div class="bilah">
+    <div class="bilah-kata" id="bilah-kata" aria-label="Kata awal"></div>
+    <div class="jam" id="jam" role="timer" aria-live="off">
+      <span id="jam-teks">3:00</span>
+      <div class="jam-bar"><div id="jam-isi"></div></div>
+    </div>
+    <div class="bilah-aksi">
+      <button type="button" class="btn ikon" id="btn-jeda" aria-label="Jeda">Jeda</button>
+      <button type="button" class="btn ikon" id="btn-layar" aria-label="Layar penuh">Layar penuh</button>
+      <button type="button" class="btn ikon bahaya" id="btn-stop">Akhiri</button>
+    </div>
+  </div>
+  <div id="arena" class="arena"></div>
+  <div id="tirai-jeda" class="tirai" hidden>
+    <div class="dialog">
+      <h2>Permainan dijeda</h2>
+      <p>Huruf disembunyikan sementara.</p>
+      <button type="button" class="btn utama besar" id="btn-lanjut">Lanjutkan</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LAYAR GILIRAN ============ -->
+<section id="layar-giliran" class="layar" aria-live="polite">
+  <div class="dialog lebar">
+    <p id="giliran-sebelum" class="info"></p>
+    <h2 id="giliran-judul">Giliran Pemain 1</h2>
+    <p id="giliran-sub">Pemain lain jangan melihat layar dulu, ya.</p>
+    <button type="button" class="btn utama besar" id="btn-giliran">Mulai giliran</button>
+  </div>
+</section>
+
+<!-- ============ LAYAR HASIL ============ -->
+<section id="layar-hasil" class="layar" aria-labelledby="hasil-judul">
+  <header class="pita kecil">
+    <div class="pita-isi">
+      <h2 id="hasil-judul">Hasil permainan</h2>
+      <p class="sub" id="hasil-sub"></p>
+    </div>
+  </header>
+  <div class="hasil-isi">
+    <div id="podium" class="podium"></div>
+    <div id="rincian" class="rincian"></div>
+    <section class="kartu-hasil" id="kotak-tinjau" hidden>
+      <h3>Perlu tinjauan guru</h3>
+      <p class="info">Kata berikut tidak ada di daftar KBBI. Ketuk <b>Setujui</b> bila guru menganggapnya benar; skor langsung diperbarui.</p>
+      <div id="tinjau"></div>
+    </section>
+    <section class="kartu-hasil">
+      <h3 id="mungkin-judul">Kata yang bisa dibentuk</h3>
+      <p class="info">Kata yang sudah ditemukan diberi warna. Banyak kata di KBBI jarang dipakai; gunakan daftar ini untuk diskusi kelas.</p>
+      <div id="mungkin"></div>
+    </section>
+    <div class="aksi-hasil">
+      <button type="button" class="btn utama besar" id="btn-ulang">Main lagi</button>
+      <button type="button" class="btn sekunder besar" id="btn-atur">Ganti pengaturan</button>
+    </div>
+  </div>
+</section>
+
+<div id="tirai-konfirm" class="tirai" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="konfirm-judul">
+    <h2 id="konfirm-judul">Akhiri permainan sekarang?</h2>
+    <p>Kata yang sudah ditemukan tetap dihitung.</p>
+    <div class="aksi-hasil">
+      <button type="button" class="btn bahaya besar" id="btn-konfirm-ya">Ya, akhiri</button>
+      <button type="button" class="btn sekunder besar" id="btn-konfirm-tidak">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div id="memuat" class="memuat" aria-live="polite">Memuat kamus…</div>
+
+<script src="js/kamus.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
