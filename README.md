@@ -7,8 +7,20 @@ sebanyak-banyaknya dari huruf-huruf satu **kata awal** (misalnya `LITERASI` → 
 ## Cara menjalankan
 
 Tidak perlu instalasi atau internet (kecuali untuk huruf/font). Cukup buka `index.html`
-di peramban (Chrome, Edge, Firefox, Safari). Bisa juga ditaruh di GitHub Pages atau
-server web apa pun.
+di peramban (Chrome, Edge, Firefox, Safari), atau taruh di server web statis apa pun.
+
+### GitHub Pages
+
+Game ini situs statis tanpa proses build, jadi siap untuk GitHub Pages. Di repositori,
+buka **Settings → Pages**, lalu pilih salah satu:
+
+- **Source: GitHub Actions** (disarankan) — workflow `.github/workflows/pages.yml`
+  otomatis memublikasikan game setiap ada push ke branch utama (default). Bisa juga
+  dijalankan manual dari tab **Actions → Deploy ke GitHub Pages → Run workflow**.
+- **Source: Deploy from a branch** — pilih branch utama dan folder `/ (root)`.
+  File `.nojekyll` sudah disertakan agar berkas disajikan apa adanya.
+
+Game akan tersedia di `https://<nama-pengguna>.github.io/<nama-repo>/`.
 
 ## Fitur
 
@@ -62,4 +74,6 @@ css/style.css       tampilan
 js/game.js          logika permainan
 js/kamus.js         daftar kata KBBI (dibuat otomatis)
 tools/build_kamus.py
+.github/workflows/pages.yml   publikasi otomatis ke GitHub Pages
+.nojekyll           agar GitHub Pages tidak memproses berkas dengan Jekyll
 ```
